@@ -1,918 +1,766 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CWindows12</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        :root {
-            --ms-blue: #0078d4;
-            --ms-dark-blue: #106ebe;
-            --ms-light-blue: #50e6ff;
-            --ms-gray: #f2f2f2;
-            --ms-dark: #2b2b2b;
-            --ms-green: #107c10;
-            --ms-orange: #ffb900;
-            --ms-purple: #8661c5;
-            --ms-red: #e81123;
-        }
-
-        body {
-            overflow-x: hidden;
-            color: #333;
-            background: #fff;
-            line-height: 1.6;
-        }
-
-        /* 导航栏样式 */
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.8rem 2rem;
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            transition: all 0.4s ease;
-        }
-
-        nav.scrolled {
-            padding: 0.5rem 2rem;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(10px);
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-        }
-
-        .logo-svg {
-            width: 108px;
-            height: 24px;
-            fill: #737373;
-            transition: transform 0.3s;
-        }
-
-        .logo:hover .logo-svg {
-            transform: scale(1.05);
-        }
-
-        .nav-links {
-            display: flex;
-            list-style: none;
-        }
-
-        .nav-links li {
-            margin: 0 15px;
-            position: relative;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: var(--ms-dark);
-            font-weight: 500;
-            font-size: 14px;
-            transition: color 0.3s;
-            padding: 10px 0;
-            display: inline-block;
-        }
-
-        .nav-links a:hover {
-            color: var(--ms-blue);
-        }
-
-        .nav-links a::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 3px;
-            background: var(--ms-blue);
-            transition: width 0.3s;
-        }
-
-        .nav-links a:hover::after {
-            width: 100%;
-        }
-
-        .nav-icons {
-            display: flex;
-            align-items: center;
-        }
-
-        .nav-icons i {
-            margin-left: 20px;
-            font-size: 18px;
-            cursor: pointer;
-            color: #666;
-            transition: all 0.3s;
-            position: relative;
-        }
-
-        .nav-icons i:hover {
-            color: var(--ms-blue);
-            transform: translateY(-2px);
-        }
-
-        .nav-icons i::after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 50%;
-            width: 0;
-            height: 2px;
-            background: var(--ms-blue);
-            transition: all 0.3s;
-            transform: translateX(-50%);
-        }
-
-        .nav-icons i:hover::after {
-            width: 100%;
-        }
-
-        /* 主横幅区域 */
-        .hero {
-            height: 100vh;
-            background: linear-gradient(135deg, var(--ms-blue), var(--ms-purple));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .particles {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-
-        .particle {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            animation: float 15s infinite ease-in-out;
-        }
-
-        .hero-content {
-            text-align: center;
-            color: white;
-            z-index: 10;
-            max-width: 800px;
-            padding: 0 20px;
-            animation: fadeIn 1s ease-out;
-        }
-
-        .hero-content h1 {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            font-weight: 700;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .hero-content p {
-            font-size: 1.5rem;
-            margin-bottom: 30px;
-            font-weight: 300;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .hero-buttons {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 30px;
-        }
-
-        .hero-btn {
-            display: inline-block;
-            background: #fff;
-            color: var(--ms-blue);
-            padding: 14px 32px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-            transition: all 0.3s;
-            border: 2px solid transparent;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .hero-btn:hover {
-            background: transparent;
-            color: white;
-            border-color: white;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-        }
-
-        .hero-btn.secondary {
-            background: transparent;
-            color: white;
-            border-color: white;
-        }
-
-        .hero-btn.secondary:hover {
-            background: white;
-            color: var(--ms-blue);
-        }
-
-        /* 产品展示区 */
-        .products {
-            padding: 100px 40px;
-            background: var(--ms-gray);
-            position: relative;
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 60px;
-            font-size: 2.8rem;
-            color: var(--ms-dark);
-            position: relative;
-            font-weight: 600;
-        }
-
-        .section-title::after {
-            content: '';
-            position: absolute;
-            bottom: -15px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: var(--ms-blue);
-            border-radius: 2px;
-        }
-
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 40px;
-            max-width: 1300px;
-            margin: 0 auto;
-        }
-
-        .product-card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-            transition: all 0.4s ease;
-            text-align: center;
-            position: relative;
-        }
-
-        .product-card:hover {
-            transform: translateY(-15px) scale(1.02);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-        }
-
-        .product-img {
-            height: 220px;
-            background: linear-gradient(45deg, var(--ms-blue), var(--ms-purple));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 5.5rem;
-            transition: all 0.5s;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .product-card:hover .product-img {
-            background: linear-gradient(45deg, var(--ms-purple), var(--ms-blue));
-        }
-
-        .product-img::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: linear-gradient(
-                to bottom right,
-                rgba(255, 255, 255, 0.2),
-                rgba(255, 255, 255, 0)
-            );
-            transform: rotate(30deg);
-            transition: all 0.5s;
-        }
-
-        .product-card:hover .product-img::before {
-            transform: rotate(30deg) translate(20px, 20px);
-        }
-
-        .product-info {
-            padding: 25px;
-        }
-
-        .product-info h3 {
-            margin-bottom: 15px;
-            color: var(--ms-dark);
-            font-size: 1.5rem;
-        }
-
-        .product-info p {
-            color: #666;
-            margin-bottom: 20px;
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        .product-link {
-            display: inline-flex;
-            align-items: center;
-            color: var(--ms-blue);
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .product-link i {
-            margin-left: 8px;
-            transition: transform 0.3s;
-        }
-
-        .product-link:hover {
-            color: var(--ms-dark-blue);
-        }
-
-        .product-link:hover i {
-            transform: translateX(5px);
-        }
-
-        /* 特性区域 */
-        .features {
-            padding: 100px 40px;
-            background: white;
-            position: relative;
-        }
-
-        .feature-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            max-width: 1300px;
-            margin: 0 auto;
-            gap: 50px;
-        }
-
-        .feature {
-            flex: 1;
-            min-width: 320px;
-            padding: 35px 30px;
-            text-align: center;
-            border-radius: 12px;
-            transition: all 0.4s;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-        }
-
-        .feature:hover {
-            background: var(--ms-gray);
-            transform: translateY(-10px) scale(1.03);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .feature i {
-            font-size: 3.8rem;
-            margin-bottom: 25px;
-            color: var(--ms-blue);
-            transition: transform 0.3s;
-        }
-
-        .feature:hover i {
-            transform: scale(1.1);
-        }
-
-        .feature h3 {
-            margin-bottom: 20px;
-            color: var(--ms-dark);
-            font-size: 1.5rem;
-        }
-
-        .feature p {
-            color: #666;
-            line-height: 1.7;
-        }
-
-        /* 新闻区域 */
-        .news {
-            padding: 100px 40px;
-            background: var(--ms-dark);
-            color: white;
-            position: relative;
-        }
-
-        .news .section-title {
-            color: white;
-        }
-
-        .news-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-            gap: 40px;
-            max-width: 1300px;
-            margin: 0 auto;
-        }
-
-        .news-card {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            overflow: hidden;
-            transition: all 0.4s;
-            backdrop-filter: blur(10px);
-        }
-
-        .news-card:hover {
-            transform: translateY(-8px);
-            background: rgba(255, 255, 255, 0.12);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-        }
-
-        .news-img {
-            height: 200px;
-            background: linear-gradient(45deg, var(--ms-orange), var(--ms-purple));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .news-img::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(
-                to bottom,
-                rgba(0, 0, 0, 0.2),
-                transparent
-            );
-        }
-
-        .news-content {
-            padding: 25px;
-        }
-
-        .news-content h3 {
-            margin-bottom: 15px;
-            font-size: 1.4rem;
-        }
-
-        .news-content p {
-            margin-bottom: 20px;
-            opacity: 0.8;
-            line-height: 1.6;
-        }
-
-        .news-date {
-            display: block;
-            font-size: 0.9rem;
-            opacity: 0.7;
-            margin-bottom: 15px;
-        }
-
-        /* 页脚 */
-        footer {
-            background: #f2f2f2;
-            padding: 80px 40px 30px;
-            position: relative;
-        }
-
-        .footer-links {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 40px;
-            max-width: 1300px;
-            margin: 0 auto 50px;
-        }
-
-        .footer-column h4 {
-            margin-bottom: 25px;
-            color: var(--ms-dark);
-            font-size: 1.3rem;
-            position: relative;
-            padding-bottom: 10px;
-        }
-
-        .footer-column h4::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 40px;
-            height: 3px;
-            background: var(--ms-blue);
-            border-radius: 2px;
-        }
-
-        .footer-column ul {
-            list-style: none;
-        }
-
-        .footer-column li {
-            margin-bottom: 12px;
-        }
-
-        .footer-column a {
-            text-decoration: none;
-            color: #666;
-            transition: all 0.3s;
-            font-size: 15px;
-            position: relative;
-            padding-left: 0;
-        }
-
-        .footer-column a::before {
-            content: '→';
-            position: absolute;
-            left: -20px;
-            opacity: 0;
-            transition: all 0.3s;
-        }
-
-        .footer-column a:hover {
-            color: var(--ms-blue);
-            padding-left: 20px;
-        }
-
-        .footer-column a:hover::before {
-            opacity: 1;
-            left: 0;
-        }
-
-        .footer-bottom {
-            text-align: center;
-            padding-top: 30px;
-            border-top: 1px solid #ddd;
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        /* 动画效果 */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes float {
-            0% {
-                transform: translateY(0) rotate(0deg);
-            }
-            50% {
-                transform: translateY(-20px) rotate(5deg);
-            }
-            100% {
-                transform: translateY(0) rotate(0deg);
-            }
-        }
-
-        .floating {
-            animation: float 8s ease-in-out infinite;
-        }
-
-        /* 响应式设计 */
-        @media (max-width: 900px) {
-            .nav-links {
-                display: none;
-            }
-
-            .hero-content h1 {
-                font-size: 3rem;
-            }
-
-            .hero-content p {
-                font-size: 1.2rem;
-            }
-
-            .hero-buttons {
-                flex-direction: column;
-                align-items: center;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .hero {
-                height: 90vh;
-            }
-
-            .hero-content h1 {
-                font-size: 2.5rem;
-            }
-
-            .products, .features, .news {
-                padding: 70px 20px;
-            }
-
-            .section-title {
-                font-size: 2.2rem;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MC 服务器 · 宣传</title>
+  <style>
+    /* ---------- 全局重置 & Fluent 基础 ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Segoe UI Variable', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      padding: 40px 24px 64px;
+      color: #1b1b1b;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+
+      /* 纯 CSS 抽象背景 —— 带一点 MC 的清新绿色调 */
+      background:
+        radial-gradient(ellipse 70% 55% at 15% 15%, rgba(80, 200, 120, 0.18), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 85% 25%, rgba(70, 160, 240, 0.16), transparent 65%),
+        radial-gradient(ellipse 60% 60% at 45% 85%, rgba(140, 100, 240, 0.12), transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(240, 200, 80, 0.10), transparent 65%),
+        linear-gradient(145deg, #eef4f0 0%, #e8eff2 35%, #e4ecf4 65%, #e0e8f0 100%);
+      background-attachment: fixed;
+      background-color: #e8eff2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 细腻网格纹理 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 中心高光 */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.35) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 主容器 */
+    .server-page {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* ---------- 通用亚克力卡片 ---------- */
+    .acrylic-card {
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .acrylic-card:hover {
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12), 0 6px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    /* ---------- 头部 Hero 区域 ---------- */
+    .hero-card {
+      padding: 40px 40px 36px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 装饰性光晕 */
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(7, 193, 96, 0.12), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* 服务器图标 —— 用 Fluent 风格方块 + 草方块色 */
+    .server-icon {
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #5c9e4f, #3d7a33);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(80, 160, 70, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .server-icon svg {
+      width: 48px;
+      height: 48px;
+      fill: white;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+    }
+
+    .hero-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-text h1 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #141414;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero-text .tagline {
+      font-size: 15px;
+      font-weight: 400;
+      color: #5a5a5a;
+      letter-spacing: 0.1px;
+      margin-bottom: 18px;
+    }
+
+    /* ---------- IP 地址复制区域 ---------- */
+    .ip-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 10px;
+      padding: 10px 14px;
+      max-width: 480px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    .ip-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8a8a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .ip-value {
+      font-family: 'Cascadia Code', 'Consolas', 'SF Mono', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1b1b1b;
+      letter-spacing: 0.2px;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 复制按钮 —— Fluent 主要按钮风格 */
+    .copy-btn {
+      background: #0067c0;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 103, 192, 0.3);
+    }
+
+    .copy-btn:hover {
+      background: #005a9e;
+      box-shadow: 0 4px 12px rgba(0, 103, 192, 0.4);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    .copy-btn.copied {
+      background: #07c160;
+      box-shadow: 0 2px 8px rgba(7, 193, 96, 0.3);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ---------- 特色网格 ---------- */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: all 0.2s ease;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.75);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      border-color: rgba(0, 103, 192, 0.2);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 不同特色用不同强调色 */
+    .feature-icon.green {
+      background: rgba(7, 193, 96, 0.12);
+    }
+    .feature-icon.green svg { fill: #07c160; }
+
+    .feature-icon.blue {
+      background: rgba(0, 103, 192, 0.12);
+    }
+    .feature-icon.blue svg { fill: #0067c0; }
+
+    .feature-icon.purple {
+      background: rgba(140, 100, 240, 0.12);
+    }
+    .feature-icon.purple svg { fill: #7c5ce0; }
+
+    .feature-icon.orange {
+      background: rgba(240, 140, 60, 0.12);
+    }
+    .feature-icon.orange svg { fill: #e07830; }
+
+    .feature-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .feature-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1b1b1b;
+      letter-spacing: -0.1px;
+    }
+
+    .feature-card p {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: #5f5f5f;
+      line-height: 1.55;
+      letter-spacing: 0.1px;
+    }
+
+    /* ---------- 加入步骤区域 ---------- */
+    .steps-card {
+      padding: 36px 40px;
+    }
+
+    .steps-card h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #141414;
+      letter-spacing: -0.3px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .steps-card h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 22px;
+      background: #0067c0;
+      border-radius: 2px;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      counter-reset: step;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .step-item:last-child {
+      border-bottom: none;
+    }
+
+    .step-num {
+      counter-increment: step;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0, 103, 192, 0.08);
+      border: 1px solid rgba(0, 103, 192, 0.15);
+      color: #0067c0;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-num::before {
+      content: counter(step);
+    }
+
+    .step-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-content strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1b1b1b;
+      margin-bottom: 3px;
+      letter-spacing: -0.1px;
+    }
+
+    .step-content span {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: #6b6b6b;
+      line-height: 1.5;
+      letter-spacing: 0.1px;
+    }
+
+    /* ---------- 底部信息条 ---------- */
+    .footer-card {
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #6b6b6b;
+      font-weight: 500;
+    }
+
+    .info-item .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #07c160;
+      box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.15);
+    }
+
+    /* 状态标识（在线中） */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(7, 193, 96, 0.1);
+      border: 1px solid rgba(7, 193, 96, 0.2);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #06ad56;
+      letter-spacing: 0.2px;
+    }
+
+    .status-badge .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #07c160;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    /* 社群按钮 */
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 103, 192, 0.08);
+      border: 1px solid rgba(0, 103, 192, 0.15);
+      color: #0067c0;
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .social-btn:hover {
+      background: rgba(0, 103, 192, 0.15);
+      border-color: rgba(0, 103, 192, 0.3);
+      box-shadow: 0 2px 8px rgba(0, 103, 192, 0.1);
+    }
+
+    .social-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    /* ---------- 暗色模式 ---------- */
+    @media (prefers-color-scheme: dark) {
+      body {
+        color: #f0f0f0;
+        background:
+          radial-gradient(ellipse 70% 55% at 15% 15%, rgba(60, 160, 100, 0.15), transparent 60%),
+          radial-gradient(ellipse 65% 45% at 85% 25%, rgba(50, 120, 200, 0.13), transparent 65%),
+          radial-gradient(ellipse 60% 60% at 45% 85%, rgba(100, 70, 200, 0.10), transparent 60%),
+          radial-gradient(ellipse 50% 50% at 80% 80%, rgba(200, 160, 60, 0.08), transparent 65%),
+          linear-gradient(145deg, #131613 0%, #171c1f 35%, #1a2029 65%, #1d232c 100%);
+        background-color: #171c1f;
+      }
+
+      body::before {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      }
+
+      body::after {
+        background: radial-gradient(circle at 50% 30%, rgba(40, 60, 80, 0.3) 0%, transparent 55%);
+      }
+
+      .acrylic-card {
+        background: rgba(34, 38, 42, 0.75);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+
+      .hero-text h1 { color: #ffffff; }
+      .hero-text .tagline { color: #a8a8a8; }
+
+      .ip-box {
+        background: rgba(50, 54, 58, 0.7);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      .ip-value { color: #e8e8e8; }
+      .ip-label { color: #8a8a8a; }
+
+      .feature-card {
+        background: rgba(40, 44, 48, 0.6);
+        border-color: rgba(255, 255, 255, 0.08);
+      }
+      .feature-card:hover {
+        background: rgba(50, 54, 58, 0.8);
+        border-color: rgba(80, 160, 240, 0.3);
+      }
+      .feature-card h3 { color: #f0f0f0; }
+      .feature-card p { color: #a0a0a0; }
+
+      .steps-card h2 { color: #ffffff; }
+      .step-item { border-bottom-color: rgba(255, 255, 255, 0.06); }
+      .step-content strong { color: #f0f0f0; }
+      .step-content span { color: #9a9a9a; }
+      .step-num {
+        background: rgba(0, 153, 255, 0.12);
+        border-color: rgba(0, 153, 255, 0.2);
+        color: #6ab0ff;
+      }
+
+      .footer-card { color: #a0a0a0; }
+      .info-item { color: #9a9a9a; }
+
+      .status-badge {
+        background: rgba(7, 193, 96, 0.15);
+        border-color: rgba(7, 193, 96, 0.25);
+        color: #4ade80;
+      }
+
+      .social-btn {
+        background: rgba(0, 153, 255, 0.12);
+        border-color: rgba(0, 153, 255, 0.25);
+        color: #8ac4ff;
+      }
+      .social-btn:hover {
+        background: rgba(0, 153, 255, 0.2);
+        border-color: rgba(0, 153, 255, 0.4);
+      }
+
+      .copy-btn {
+        background: #0078d4;
+      }
+      .copy-btn:hover { background: #106ebe; }
+      .copy-btn.copied { background: #07c160; }
+    }
+
+    /* ---------- 响应式 ---------- */
+    @media (max-width: 720px) {
+      body { padding: 24px 16px 48px; }
+
+      .hero-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 28px 24px;
+        gap: 20px;
+      }
+
+      .hero-text h1 { font-size: 26px; }
+
+      .ip-box {
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
+
+      .ip-value { flex-basis: 100%; order: 3; }
+
+      .steps-card { padding: 28px 24px; }
+      .footer-card { padding: 20px 24px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-text h1 { font-size: 22px; }
+      .server-icon { width: 72px; height: 72px; border-radius: 16px; }
+      .server-icon svg { width: 40px; height: 40px; }
+      .feature-card { padding: 18px 16px; }
+      .steps-card h2 { font-size: 18px; }
+      .copy-btn { padding: 7px 12px; font-size: 12px; }
+    }
+  </style>
 </head>
 <body>
-    <!-- 导航栏 -->
-    <nav id="navbar">
-        <div class="logo">
-            <img src="windows-11-windows-logo-blue-background-light-3840x2160-6450.png" width="77" height="50" alt=""/>
-            <svg viewBox="0 0 108 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M44.836 4.6v14.8h-2.24V9.928h-.064L38.804 19.4h-1.504l-3.74-9.472h-.064V19.4h-2.24V4.6h3.024l3.54 9.16h.064l3.54-9.16h3.212zm10.955 0v14.8h-2.24V4.6h2.24zm9.142 0c3.024 0 4.848 2.064 4.848 4.992 0 2.928-1.824 4.992-4.848 4.992h-2.608v4.816h-2.24V4.6h4.848zm-.192 7.792c1.856 0 2.88-1.264 2.88-2.8 0-1.536-1.024-2.8-2.88-2.8h-2.416v5.6h2.416zm15.637-7.792v2.24h-4.4v3.136h3.936v2.24h-3.936v3.168h4.48v2.24h-6.72V4.6h6.64zm9.142 0v14.8h-2.24V9.928h-.064L76.804 19.4h-1.504l-3.74-9.472h-.064V19.4h-2.24V4.6h3.024l3.54 9.16h.064l3.54-9.16h3.212zm10.955 0v14.8h-2.24V4.6h2.24z"></path>
-                <path d="M11.9 4.6H23v2.24h-8.86v4.64H22.2v2.24h-8.06v4.64h9.14v2.24H11.9V4.6zm25.8 0h4.52c3.4 0 5.48 2.16 5.48 5.2s-2.08 5.2-5.48 5.2h-2.28v4.16h-2.24V4.6zm4.48 8.24c2.16 0 3.4-1.28 3.4-3.04 0-1.76-1.24-3.04-3.4-3.04h-2.24v6.08h2.24zM0 4.6h11.1v2.24H2.24v4.64h8.06v2.24H2.24v4.64H11.1v2.24H0V4.6zm59.1 0h4.52c3.4 0 5.48 2.16 5.48 5.2s-2.08 5.2-5.48 5.2h-2.28v4.16h-2.24V4.6zm4.48 8.24c2.16 0 3.4-1.28 3.4-3.04 0-1.76-1.24-3.04-3.4-3.04h-2.24v6.08h2.24z"></path>
-          </svg>
+
+  <div class="server-page">
+
+    <!-- ========== Hero 头部区域 ========== -->
+    <div class="acrylic-card hero-card">
+      <div class="server-icon">
+        <!-- 草方块 / 服务器图标 (简约 Fluent 风格) -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v5h14V5H5zm0 7v5h6v-5H5zm8 0v5h6v-5h-6zM5 17v2h14v-2H5z"/>
+          <path d="M9 11h2v2H9v-2zm4 0h2v2h-2v-2z" opacity="0.6"/>
+        </svg>
       </div>
-      <table width="300" border="1" cellspacing="0" cellpadding="0">
-          <tbody>
-            <tr>
-              <td>&nbsp;CWindoows12</td>
-            </tr>
-          </tbody>
-        </table>
-        <ul class="nav-links">
-          <li><a href="#">首页&nbsp; &nbsp;&nbsp;</a></li>
-            <li><a href="https://www.123912.com/s/iK0lTd-VaPWh">资源&nbsp;&nbsp;</a></li>
-            <li><a href="#">关于</a></li>
-            <li><a href="#">联系</a></li>
-            <li><a href="#">支持</a></li>
-        </ul>
-        <div class="nav-icons">
-            <i class="fas"></i>
-            <i class="fas"></i>
-            <i class="fas"></i>
+      <div class="hero-text">
+        <h1>MC.CWindows12· MC 服务器</h1>
+        <div class="tagline">纯净生存 · 红石科技</div>
+        <div class="ip-box">
+          <span class="ip-label">IP</span>
+          <span class="ip-value" id="serverIp">cn-hk1.mfrp.space:16381</span>
+          <button class="copy-btn" id="copyBtn" onclick="copyIp()">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+          </svg>
+            <span id="copyText">复制</span>
+          </button>
         </div>
-    </nav>
+      </div>
+    </div>
 
-    <!-- 主横幅 -->
-    <section class="hero">
-        <div class="particles" id="particles"></div>
-        <div class="hero-content">
-            <h1><img src="屏幕截图 2025-09-07 134438.png" width="500" height="122" alt=""/></h1>
-            <p></p>
-            <div class="hero-buttons">
-              <p class="fa-8x"><a href="https://www.123912.com/s/iK0lTd-VaPWh"></a>如果有不懂的可以问DONNY LEE ,可以联系他进入他的MC群聊&nbsp; &nbsp; &nbsp; &nbsp; </p>
-                <p class="fa-8x">&nbsp;</p>
-            </div>
+    <!-- ========== 特色网格 ========== -->
+    <div class="features-grid">
+
+      <!-- 特色 1：纯净生存 -->
+      <div class="feature-card">
+        <div class="feature-icon green">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
         </div>
-    </section>
+        <h3>纯净生存</h3>
+        <p>无氪金、，还原最原始的 Minecraft 生存体验。所有玩家公平竞技。</p>
+      </div>
 
-    <!-- 产品展示 -->
-    <section class="products">
-        <h2 class="section-title">我们的支持&nbsp;</h2>
-        <div class="product-grid">
-            <div class="product-card">
-                <div class="product-img">
-                    <i class="fab fa-windows"></i>
-                </div>
-                <div class="product-info">
-                    <h3>资源下载</h3>
-                    <p>各种资源可提供您下载,123云盘永不限速</p>
-                    <a href="https://www.123912.com/s/iK0lTd-VaPWh" class="product-link">下载  <i class="fas fa-chevron-right"></i></a>
-                </div>
-            </div>
-            <div class="product-card">
-                <div class="product-img">
-                    <i class="fas fa-laptop"></i>
-                </div>
-                <div class="product-info">
-                    <h3>支持</h3>
-                    <p>提供人工在线支持</p>
-                    <a href="#" class="product-link">了解更多 <i class="fas fa-chevron-right"></i></a>
-                </div>
-            </div>
-            <div class="product-card">
-                <div class="product-img">
-                    <i class="fas fa-gamepad"></i>
-                </div>
-                <div class="product-info">
-                    <h3>游戏</h3>
-                    <p>如果有MC玩家,可你给你提供服务器游玩</p>
-                    <a href="#" class="product-link">了解更多 <i class="fas fa-chevron-right"></i></a>
-                </div>
-            </div>
+      <!-- 特色 2：红石科技 -->
+      <div class="feature-card">
+        <div class="feature-icon blue">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+          </svg>
         </div>
-    </section>
+        <h3>红石科技</h3>
+        <p>鼓励红石机械与自动化建造，定期举办红石科技展。</p>
+      </div>
 
-    <!-- 特性区域 -->
-    <section class="features">
-        <h2 class="section-title">为什么选择我们官网？</h2>
-        <div class="feature-container">
-            <div class="feature">
-                <i class="fas fa-shield-alt"></i>
-                <h3>资源安全性</h3>
-                <p>下载的资源为您提供免费绿色纯净无病毒的安全资源</p>
-            </div>
-            <div class="feature">
-                <i class="fas fa-bolt"></i>
-                <h3>惊人的速度</h3>
-                <p>人工回复速度极快,即使本人不在，也可以去找我的其他合作伙伴</p>
-            </div>
-            <div class="feature">
-                <i class="fas fa-sync-alt"></i>
-                <h3>持续创新</h3>
-                <p>官网持续更新，我们一直处于更新状态</p>
-            </div>
+      <!-- 特色 3：友好社区 -->
+      
+      <!-- 特色 4：长期稳定 -->
+    </div>
+
+    <!-- ========== 加入步骤 ========== -->
+    <div class="acrylic-card steps-card">
+      <h2>如何加入服务器</h2>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num"></div>
+          <div class="step-content">
+            <strong>启动 Minecraft</strong>
+            <span>打开任意 Minecraft 客户端，使用 26.1.2版本以获得最佳体验。</span>
+          </div>
         </div>
-    </section>
-
-    <!-- 新闻区域 -->
-    <section class="news">
-        <h2 class="section-title">官网公告</h2>
-        <div class="news-grid">
-            <div class="news-card">
-                <div class="news-img"></div>
-                <div class="news-content">
-                    <span class="news-date"></span>
-                    <h3>团队合作</h3>
-                    <p>如果有想要加入我们的,可以联系我们</p>
-                    <a href="#" class="product-link">阅读更多 <i class="fas fa-chevron-right"></i></a>
-                </div>
-            </div>
-            <div class="news-card">
-                <div class="news-img"></div>
-                <div class="news-content">
-                    <span class="news-date"></span>
-                    <h3>官网说明</h3>
-                    <p>官网以后会持续更新,带给你更好的体验</p>
-                    <a href="#" class="product-link">阅读更多 <i class="fas fa-chevron-right"></i></a>
-                </div>
-            </div>
-            <div class="news-card">
-                <div class="news-img"></div>
-                <div class="news-content">
-                    <span class="news-date"></span>
-                    <h3>游戏</h3>
-                    <p>DNNNY LEE为您提供MC服务器,带给你更好的游戏体验</p>
-                    <a href="#" class="product-link">阅读更多 <i class="fas fa-chevron-right"></i></a>
-                </div>
-            </div>
+        <div class="step-item">
+          <div class="step-num"></div>
+          <div class="step-content">
+            <strong>进入多人游戏</strong>
+            <span>点击主菜单的「多人游戏」→「添加服务器」，在地址栏输入上方 IP 地址。</span>
+          </div>
         </div>
-    </section>
-
-    <!-- 页脚 -->
-    <footer>
-        <div class="footer-links">
-            <div class="footer-column">
-                <h4>最新动态</h4>
-                <ul>
-                    <li><a href="#">公告&nbsp; &nbsp;</a></li>
-                    <li><a href="#">&nbsp;</a></li>
-                    <li><a href="#"></a></li>
-                    <li><a href="#"></a></li>
-                    <li><a href="#"></a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h4>下载中心</h4>
-                <ul>
-                    <li><a href="#"></a></li>
-                    <li><a href="https://www.123912.com/s/iK0lTd-VaPWh">下载</a></li>
-                    <li><a href="#">&nbsp;&nbsp;</a></li>
-                    <li><a href="#"></a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h4>合作伙伴</h4>
-                <ul>
-                    <li><a href="https://www.douyin.com/user/MS4wLjABAAAAkQ1RENeIcWDdHIWJAnA3ql-mAiTYzI6iyZKnB3XsJtckAvnX0s8v2bi9hQmQ_j3F?from_tab_name=main"></a></li>
-                    <li><a href="https://www.douyin.com/user/MS4wLjABAAAAkQ1RENeIcWDdHIWJAnA3ql-mAiTYzI6iyZKnB3XsJtckAvnX0s8v2bi9hQmQ_j3F?from_tab_name=main">木薯说电脑</a></li>
-<li><a href="https://www.douyin.com/user/MS4wLjABAAAADp_N2NNInwIogORqrmuqL3vzRmkjmn9ClF4j90ZJlgs?from_tab_name=main">DONNY LEE</a></li>
-                    <li><a href="#"></a></li>
-                    <li><a href="#"></a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h4>联系方式</h4>
-                <ul>
-                    <li><a href="#">微信</a></li>
-                    <li><a href="#"></a></li>
-                    <li><a href="#"></a></li>
-                    <li><a href="#"></a></li>
-                </ul>
-            </div>
-            <div class="footer-column">
-                <h4>开发者</h4>
-                <ul>
-                    <li><a href="https://www.douyin.com/user/MS4wLjABAAAAQzSA6hR9KYzoX0PSk23vYTD68nnJkEnwneI3EkbZrgY?from_tab_name=main">CWindoows12</a></li>
-                    <li><a href="https://www.douyin.com/user/MS4wLjABAAAAkQ1RENeIcWDdHIWJAnA3ql-mAiTYzI6iyZKnB3XsJtckAvnX0s8v2bi9hQmQ_j3F?from_tab_name=main">木薯说电脑</a></li>
-                    <li><a href="#"></a></li>
-                    <li><a href="#"></a></li>
-                </ul>
-            </div>
+        <div class="step-item">
+          <div class="step-num"></div>
+          <div class="step-content">
+            <strong>加入服务器</strong>
+            <span>双击服务器列表中的条目即可加入。首次进入请阅读出生点规则告示牌。</span>
+          </div>
         </div>
-        <div class="footer-bottom">
-            <p>&copy; 2023 CWindows12. 保留所有权利。</p>
+        <div class="step-item">
+          <div class="step-num"></div>
+          <div class="step-content">
+            <strong>开始你的冒险</strong>
+            <span>在出生点附近寻找空地建造家园。遇到问题可在群内或游戏内询问管理员。</span>
+          </div>
         </div>
-    </footer>
+      </div>
+    </div>
 
-    <script>
-        // 创建粒子效果
-        function createParticles() {
-            const container = document.getElementById('particles');
-            const particleCount = 30;
-            
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.classList.add('particle');
-                
-                // 随机大小和位置
-                const size = Math.random() * 15 + 5;
-                const posX = Math.random() * 100;
-                const posY = Math.random() * 100;
-                const delay = Math.random() * 5;
-                
-                particle.style.width = `${size}px`;
-                particle.style.height = `${size}px`;
-                particle.style.left = `${posX}%`;
-                particle.style.top = `${posY}%`;
-                particle.style.animationDelay = `${delay}s`;
-                particle.style.opacity = Math.random() * 0.5 + 0.1;
-                
-                container.appendChild(particle);
-            }
-        }
+    <!-- ========== 底部信息栏 ========== -->
+    <div class="acrylic-card footer-card">
+      <div class="footer-info">
+        <div class="info-item">
+          <span class="dot"></span>
+        版本 26.1.2&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </div>
+        <div class="info-item">
+          <span class="dot"></span>
+          正版验证
+        </div>
+        <div class="info-item">
+          <span class="dot"></span>
+        在线 0人(暂时停服)&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; </div>
+</div>
+</div>
 
-        // 导航栏滚动效果
-        function handleScroll() {
-            const navbar = document.getElementById('navbar');
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
-            
-            // 为元素添加滚动动画
-            document.querySelectorAll('.product-card, .feature, .news-card').forEach(item => {
-                const position = item.getBoundingClientRect();
-                
-                // 如果元素在视口中
-                if(position.top < window.innerHeight - 100) {
-                    item.style.opacity = 1;
-                    item.style.transform = 'translateY(0)';
-                }
-            });
-        }
+  </div>
 
-        // 初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            createParticles();
-            window.addEventListener('scroll', handleScroll);
-            
-            // 初始触发一次处理滚动
-            handleScroll();
-            
-            // 设置元素的初始状态
-            document.querySelectorAll('.product-card, .feature, .news-card').forEach(item => {
-                item.style.opacity = 0;
-                item.style.transform = 'translateY(30px)';
-                item.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            });
-            
-            // 为导航链接添加动画效果
-            const navLinks = document.querySelectorAll('.nav-links a');
-            navLinks.forEach(link => {
-                link.addEventListener('mouseenter', () => {
-                    link.style.transition = 'color 0.3s ease';
-                });
-            });
+  <script>
+    // 复制服务器 IP 到剪贴板
+    function copyIp() {
+      const ipText = document.getElementById('serverIp').textContent.trim();
+      const copyBtn = document.getElementById('copyBtn');
+      const copyText = document.getElementById('copyText');
 
-            // 为按钮添加动画效果
-            const buttons = document.querySelectorAll('.hero-btn, .product-link');
-            buttons.forEach(button => {
-                button.addEventListener('mouseenter', () => {
-                    button.style.transition = 'all 0.3s ease';
-                });
-            });
+      // 使用现代 Clipboard API，带降级方案
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ipText).then(() => {
+          showCopied(copyBtn, copyText);
+        }).catch(() => {
+          fallbackCopy(ipText, copyBtn, copyText);
         });
-    </script>
+      } else {
+        fallbackCopy(ipText, copyBtn, copyText);
+      }
+    }
+
+    // 降级复制方案（针对旧浏览器或非 HTTPS 环境）
+    function fallbackCopy(text, btn, textEl) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showCopied(btn, textEl);
+      } catch (e) {
+        textEl.textContent = '复制失败';
+        setTimeout(() => { textEl.textContent = '复制'; }, 1500);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // 复制成功后的视觉反馈
+    function showCopied(btn, textEl) {
+      textEl.textContent = '已复制';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        textEl.textContent = '复制';
+        btn.classList.remove('copied');
+      }, 1800);
+    }
+  </script>
+
 </body>
 </html>
